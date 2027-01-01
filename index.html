@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0c">
+<!-- Lädt nichts nach, schickt nichts weg, merkt sich nichts -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tourax: Fahr mit</title>
+<meta property="og:title" content="Fahr mit">
+<meta property="og:description" content="Einladung zu einer gemeinsamen Motorradtour in Tourax">
+<style>
+  :root { color-scheme: dark; --p: #ff8a1f; --g: #a3a3a8 }
+  * { box-sizing: border-box; margin: 0 }
+  [hidden] { display: none !important }
+  body { background: #0b0b0c; color: #fff; font: 17px/1.45 -apple-system, system-ui, sans-serif; min-height: 100dvh; display: grid; place-items: center; padding: 32px 24px calc(32px + env(safe-area-inset-bottom)) }
+  main { width: 100%; max-width: 400px; display: grid; gap: 16px }
+  .marke { color: var(--p); font-weight: 600 }
+  h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.02em }
+  p { color: var(--g) }
+  .knopf { display: block; width: 100%; min-height: 56px; padding: 15px 20px; border: 0; border-radius: 28px; background: var(--p); color: #0b0b0c; font: inherit; font-weight: 600; text-align: center; text-decoration: none }
+  .leise { background: #1f1f22; color: #fff }
+  .knopf:active { opacity: .8 }
+  .knopf:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+  section { background: #161618; border-radius: 22px; padding: 20px; display: grid; gap: 12px }
+  h2 { font-size: 17px }
+</style>
+</head>
+<body>
+<main>
+  <div class="marke">Tourax</div>
+  <div id="gut" hidden style="display:grid;gap:16px">
+    <h1>Fahr mit!</h1>
+    <p>Du bist zu einer gemeinsamen Motorradtour eingeladen.</p>
+    <a class="knopf" id="auf">In Tourax öffnen</a>
+    <section id="hilfe">
+      <h2>Es öffnet sich nichts?</h2>
+      <p>Dann fehlt Tourax auf diesem iPhone. Die App ist noch nicht im App Store, wer dich eingeladen hat, kann sie dir installieren.</p>
+      <p>Ist sie schon da: Einladung kopieren, Tourax öffnen, auf „Gemeinsam fahren“ und dann auf „Einsetzen“ tippen.</p>
+      <button class="knopf leise" id="kopie" type="button">Einladung kopieren</button>
+    </section>
+  </div>
+  <div id="schlecht" style="display:grid;gap:16px">
+    <h1>Hier fehlt etwas</h1>
+    <p>Der Link ist nicht vollständig. Lass dir die Einladung noch einmal schicken und tippe direkt darauf.</p>
+  </div>
+</main>
+<script>
+  // Alles hinter dem # bleibt im Browser. Es geht weder an diese Seite noch an sonst wen.
+  function zeige() {
+    var f = location.hash.slice(1), gut = /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/.test(f)
+    document.getElementById('gut').hidden = !gut
+    document.getElementById('schlecht').hidden = gut
+    if (!gut) return
+    var l = 'tourax://mitfahren#' + f, k = document.getElementById('kopie')
+    document.getElementById('auf').href = l
+    k.onclick = function () {
+      navigator.clipboard.writeText(l).then(function () { k.textContent = 'Kopiert' }, function () { k.textContent = 'Ging nicht, kopiere die Nachricht' })
+    }
+  }
+  addEventListener('hashchange', zeige); zeige()
+</script>
+</body>
+</html>
