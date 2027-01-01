@@ -32,13 +32,13 @@
 <main>
   <div class="marke">Tourax</div>
   <div id="gut" hidden style="display:grid;gap:16px">
-    <h1>Fahr mit!</h1>
-    <p>Du bist zu einer gemeinsamen Motorradtour eingeladen.</p>
+    <h1 id="titel">Fahr mit!</h1>
+    <p id="satz">Du bist zu einer gemeinsamen Motorradtour eingeladen.</p>
     <a class="knopf" id="auf">In Tourax öffnen</a>
     <section id="hilfe">
       <h2>Es öffnet sich nichts?</h2>
       <p>Dann fehlt Tourax auf diesem iPhone. Die App ist noch nicht im App Store, wer dich eingeladen hat, kann sie dir installieren.</p>
-      <p>Ist sie schon da: Einladung kopieren, Tourax öffnen, auf „Gemeinsam fahren“ und dann auf „Einsetzen“ tippen.</p>
+      <p id="kopiersatz">Ist sie schon da: Einladung kopieren, Tourax öffnen, auf „Gemeinsam fahren“ und dann auf „Einsetzen“ tippen.</p>
       <button class="knopf leise" id="kopie" type="button">Einladung kopieren</button>
     </section>
   </div>
@@ -50,14 +50,23 @@
 <script>
   // Alles hinter dem # bleibt im Browser. Es geht weder an diese Seite noch an sonst wen.
   function zeige() {
-    var f = location.hash.slice(1), gut = /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/.test(f)
+    var f = location.hash.slice(1), freund = (/^freund\.([A-HJKMNP-Z2-9]{8})$/.exec(f) || [])[1]
+    var gut = !!freund || /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/.test(f)
     document.getElementById('gut').hidden = !gut
     document.getElementById('schlecht').hidden = gut
     if (!gut) return
-    var l = 'tourax://mitfahren#' + f, k = document.getElementById('kopie')
+    var l = freund ? 'tourax://freund#' + freund : 'tourax://mitfahren#' + f
+    function text(id, t) { document.getElementById(id).textContent = t }
+    if (freund) {
+      document.title = 'Tourax: Freund hinzufügen'
+      text('titel', 'Werdet Freunde'); text('satz', 'Mit Freunden fährst du in Tourax gemeinsam, ganz ohne Link.')
+      text('kopiersatz', 'Ist sie schon da: Tourax öffnen, Einstellungen, „Konto und Freunde“ und dort diesen Code eingeben: ' + freund.slice(0, 4) + ' ' + freund.slice(4))
+      text('kopie', 'Code kopieren')
+    }
+    var k = document.getElementById('kopie')
     document.getElementById('auf').href = l
     k.onclick = function () {
-      navigator.clipboard.writeText(l).then(function () { k.textContent = 'Kopiert' }, function () { k.textContent = 'Ging nicht, kopiere die Nachricht' })
+      navigator.clipboard.writeText(freund || l).then(function () { k.textContent = 'Kopiert' }, function () { k.textContent = 'Ging nicht, kopiere die ganze Nachricht' })
     }
   }
   addEventListener('hashchange', zeige); zeige()
